@@ -28,9 +28,6 @@ First slice implemented:
 - `Inspect prompt rail timeline` diagnostics command that reports what the DOM
   adapter can see.
 
-Next: move the wheel from a dialog into a header popover, confirm the timeline
-selectors in a real desktop build, and add the panel/row actions.
-
 ## Install
 
 Build the bundle first:
@@ -121,5 +118,6 @@ synchronization; listing, search, preview and quoting still work.
   these command ids must be confirmed in a real desktop build with the
   diagnostics command.
 - The app's own command ids are not a stable API; the plugin never guesses them.
-- The wheel currently opens as a dialog. A `session.header` popover is the next
-  layout step.
+- The wheel opens in the host's dialog layer, so it covers the timeline while
+  it is open. The plugin API has no anchored popover, and `Ui.Menu` rows cannot
+  hold the search field and the preview pane this list is built from.
