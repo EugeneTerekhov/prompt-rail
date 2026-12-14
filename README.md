@@ -55,6 +55,8 @@ every window and in the main process.
 
 - Command palette: **Prompt rail**.
 - Slash command: `/rail`.
+- The rail on the right scrolls with the mouse wheel; it follows the request
+  in view.
 - In the wheel's modal window (the keys act there, not in the rail on the
   session): `↑`/`↓` navigate, `PgUp`/`PgDn`, `Home`/`End`, `Enter` jumps,
   `Ctrl+Enter` quotes, `Esc` closes.
@@ -92,10 +94,11 @@ Anchors are resolved through the full message list, so a row that is an
 assistant step still maps to the request that owns it.
 
 The rail shows at most 20 dashes (fewer in a short window). It renders the
-requests that are loaded and translates them behind a fixed viewport, so the
-dashes scroll with the current request instead of the rail growing with the
-session. Older requests appear as the timeline pages history in; nothing is
-fetched ahead of it.
+requests that are loaded in a scrollable strip: the mouse wheel, trackpad,
+touch and keyboard focus scroll it, and the strip follows the current request
+when it leaves the visible range, so the rail does not grow with the session.
+Older requests appear as the timeline pages history in; nothing is fetched
+ahead of it.
 
 Desktop runs its router in memory: `window.location` stays at `index.html`, so
 a `#message-<id>` URL cannot reach the app (and writing one breaks route

@@ -6,7 +6,7 @@ import { createNavigator } from "../navigation"
 import { nearestRequestIndex, sameRequests, toRequestEntries } from "../requests/model"
 import { Wheel } from "../wheel/Wheel"
 
-/** The most dashes the rail shows at once; the window scrolls with the current request. */
+/** The most dashes the rail shows at once; the rest scroll into view. */
 const MAX_TICKS = 20
 /** A dash's hit area (10px) plus the gap between dashes; keep in sync with the CSS. */
 const TICK_STEP = 12
@@ -20,8 +20,9 @@ const RAIL_SHARE = 0.5
  * A slim vertical rail of request dashes on the right edge of the session.
  * The dash of the request at the viewport is highlighted, hovering a dash
  * previews it, and clicking one reveals it in the timeline. Only a window of
- * dashes is visible; it scrolls as the current request moves, so the rail
- * stays the same size however long the session grows.
+ * dashes is visible; it follows the current request and can be scrolled with
+ * the mouse wheel, so the rail stays the same size however long the session
+ * grows.
  */
 export function RequestRail() {
   const ctx = usePlugin<typeof definition>()
@@ -40,6 +41,10 @@ export function RequestRail() {
   const [windowHeight, setWindowHeight] = createSignal(
     typeof window === "undefined" ? 800 : window.innerHeight,
   )
+  const [moreAbove, setMoreAbove] = createSignal(false)
+  const [moreBelow, setMoreBelow] = createSignal(false)
+
+  let ticksRef: HTMLDivElement | undefined
 
   onMount(() => {
     const stop = navigator.subscribe(setCurrentID)
@@ -67,28 +72,40 @@ export function RequestRail() {
     return Math.max(0, nearestRequestIndex(list, messages(), currentID()))
   })
 
-  /** How many dashes fit: at most 20, fewer in a short window. */
-  const windowSize = createMemo(() => {
-    const total = requests().length
+  /** The visible window's height: at most 20 dashes, fewer in a short window. */
+  const ticksHeight = createMemo(() => {
     const room = Math.max(
       MIN_TICKS,
       Math.min(MAX_TICKS, Math.floor((windowHeight() * RAIL_SHARE) / TICK_STEP)),
     )
-    return Math.min(total, room)
+    return room * TICK_STEP - (TICK_STEP - TICK_HEIGHT)
   })
 
-  const windowStart = createMemo(() => {
+  /** Updates the edge fades from the strip's real scroll position. */
+  const measureEdges = () => {
+    const element = ticksRef
+    if (!element) return
+    setMoreAbove(element.scrollTop > 1)
+    setMoreBelow(element.scrollTop + element.clientHeight < element.scrollHeight - 1)
+  }
+
+  // Keep the current dash in the window without fighting a manual scroll: it
+  // only moves when the current request leaves the visible range.
+  createEffect(() => {
+    const index = currentIndex()
     const total = requests().length
-    const count = windowSize()
-    if (total <= count) return 0
-    const half = Math.floor(count / 2)
-    return Math.max(0, Math.min(total - count, currentIndex() - half))
-  })
+    ticksHeight()
+    const element = ticksRef
+    if (!element || index < 0 || total === 0) return
+    const tick = element.querySelector<HTMLElement>(`[data-tick="${index}"]`)
+    if (!tick) return
 
-  const ticksHeight = createMemo(() => Math.max(0, windowSize() * TICK_STEP - (TICK_STEP - TICK_HEIGHT)))
-  const tickShift = createMemo(() => -windowStart() * TICK_STEP)
-  const moreAbove = createMemo(() => windowStart() > 0)
-  const moreBelow = createMemo(() => windowStart() + windowSize() < requests().length)
+    const top = tick.offsetTop
+    const inView =
+      top >= element.scrollTop && top + TICK_HEIGHT <= element.scrollTop + element.clientHeight
+    if (!inView) element.scrollTop = Math.max(0, top - (element.clientHeight - TICK_HEIGHT) / 2)
+    measureEdges()
+  })
 
   const hovered = () => requests().find((request) => request.messageID === hoveredID())
 
@@ -127,31 +144,32 @@ export function RequestRail() {
             "rw-rail-ticks--above": moreAbove(),
             "rw-rail-ticks--below": moreBelow(),
           }}
-          style={{ height: `${ticksHeight()}px` }}
+          style={{ "max-height": `${ticksHeight()}px` }}
+          ref={(element) => (ticksRef = element)}
+          onScroll={measureEdges}
         >
-          <div class="rw-rail-ticks-track" style={{ transform: `translateY(${tickShift()}px)` }}>
-            <For each={requests()}>
-              {(entry, index) => (
-                <button
-                  type="button"
-                  class="rw-tick"
-                  classList={{
-                    "rw-tick--current": index() === currentIndex(),
-                    "rw-tick--hovered": entry.messageID === hoveredID(),
-                  }}
-                  aria-current={index() === currentIndex() ? "location" : undefined}
-                  aria-label={ctx.t("rail.tick", {
-                    index: entry.index,
-                    total: requests().length,
-                    title: entry.title,
-                  })}
-                  onMouseEnter={() => setHoveredID(entry.messageID)}
-                  onFocus={() => setHoveredID(entry.messageID)}
-                  onClick={() => jump(entry.messageID)}
-                />
-              )}
-            </For>
-          </div>
+          <For each={requests()}>
+            {(entry, index) => (
+              <button
+                type="button"
+                class="rw-tick"
+                data-tick={index()}
+                classList={{
+                  "rw-tick--current": index() === currentIndex(),
+                  "rw-tick--hovered": entry.messageID === hoveredID(),
+                }}
+                aria-current={index() === currentIndex() ? "location" : undefined}
+                aria-label={ctx.t("rail.tick", {
+                  index: entry.index,
+                  total: requests().length,
+                  title: entry.title,
+                })}
+                onMouseEnter={() => setHoveredID(entry.messageID)}
+                onFocus={() => setHoveredID(entry.messageID)}
+                onClick={() => jump(entry.messageID)}
+              />
+            )}
+          </For>
         </div>
 
         <ui.Tooltip value={ctx.t("rail.open")}>
