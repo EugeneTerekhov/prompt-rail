@@ -15,6 +15,12 @@ const TICK_HEIGHT = 10
 const WHEEL_PIXELS_PER_TICK = 50
 /** A single wheel event shifts at most this many dashes, so one flick cannot skip a session. */
 const WHEEL_MAX_STEP = 3
+/**
+ * The current dash keeps at least this many dashes from either edge of the
+ * window while there is room, so walking the timeline slides the rail along
+ * instead of parking the highlight on the first or last line.
+ */
+const EDGE_MARGIN = 5
 /** A preview waits this long after a wheel event, so scrolling never flicks a preview on. */
 const HOVER_AFTER_WHEEL = 320
 
@@ -98,15 +104,18 @@ export function RequestRail() {
   const moreAbove = createMemo(() => windowStart() > 0)
   const moreBelow = createMemo(() => windowStart() + windowSize() < requests().length)
 
-  // The window follows the current request only when that request changes:
-  // scrolling the rail by hand must not be pulled back on the next frame.
+  // The window follows the current request in two steps: while the dash is
+  // inside the middle band it stays put, and once the dash reaches the
+  // EDGE_MARGIN-th line it slides so the dash is that far from the edge again.
+  // Only a change of the current request moves the rail, so scrolling it by
+  // hand is never pulled back on the next frame.
   createEffect(
-    on(currentIndex, (index) => {
-      if (index < 0) return
-      const size = untrack(windowSize)
+    on([currentIndex, windowSize], ([index, size]) => {
+      if (index < 0 || size <= 0) return
       const start = untrack(windowStart)
-      if (index < start) setRawStart(index)
-      else if (index >= start + size) setRawStart(index - size + 1)
+      const margin = Math.min(EDGE_MARGIN, Math.floor((size - 1) / 2))
+      if (index < start + margin) setRawStart(index - margin)
+      else if (index > start + size - 1 - margin) setRawStart(index - (size - 1 - margin))
     }),
   )
 

@@ -95,11 +95,13 @@ assistant step still maps to the request that owns it.
 
 The rail shows exactly 15 dashes (fewer in a short session). The dashes sit on
 a track that slides under the window, so a wheel scroll and a change of the
-current request animate instead of swapping the list. The window follows the
-current request when it leaves it, so the rail does not grow with the session.
-A preview waits for the configured delay, and is suppressed for a moment after
-a wheel event so scrolling cannot flick one on. Older requests appear as the
-timeline pages history in; nothing is fetched ahead of it.
+current request animate instead of swapping the list. The window keeps the
+current dash five lines away from either edge, so walking the timeline slides
+the rail along well before the highlight reaches a border; the rail therefore
+never grows with the session. A preview waits for the configured delay, and is
+suppressed for a moment after a wheel event so scrolling cannot flick one on.
+Older requests appear as the timeline pages history in; nothing is fetched
+ahead of it.
 
 Desktop runs its router in memory: `window.location` stays at `index.html`, so
 a `#message-<id>` URL cannot reach the app (and writing one breaks route
