@@ -9,7 +9,7 @@ export const ru = {
   "wheel.empty": "В этой сессии пока нет запросов",
   "wheel.noResults": "Ничего не найдено",
   "wheel.noText": "(без текста)",
-  "wheel.hint": "↑↓ навигация · Enter переход · Ctrl+Enter цитата · Esc закрыть",
+  "wheel.hint": "В этом окне: ↑↓ навигация · Enter переход · Ctrl+Enter цитата · Esc закрыть",
   "wheel.current": "Текущий",
   "wheel.previewEmpty": "Наведите на запрос, чтобы увидеть превью",
   "wheel.jump": "Перейти",

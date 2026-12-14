@@ -55,7 +55,8 @@ every window and in the main process.
 
 - Command palette: **Prompt rail**.
 - Slash command: `/rail`.
-- In the wheel: `↑`/`↓` navigate, `PgUp`/`PgDn`, `Home`/`End`, `Enter` jumps,
+- In the wheel's modal window (the keys act there, not in the rail on the
+  session): `↑`/`↓` navigate, `PgUp`/`PgDn`, `Home`/`End`, `Enter` jumps,
   `Ctrl+Enter` quotes, `Esc` closes.
 
 ## Architecture
