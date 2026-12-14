@@ -19,7 +19,7 @@ First slice implemented:
   the timeline: the current request is highlighted, hovering a dash previews
   it, clicking one reveals it;
 - request list built from `session.server.data.session.message.list()`, with
-  search, date separators, hover preview and a
+  search, date separators, keyboard navigation, hover preview and a
   `current / total` counter;
 - `Enter` jumps to the selected request, `Ctrl+Enter` (or the Quote button)
   attaches it as a quote to the composer;
@@ -55,8 +55,8 @@ every window and in the main process.
 
 - Command palette: **Prompt rail**.
 - Slash command: `/rail`.
-- In the wheel: `Enter` jumps, `Ctrl+Enter` quotes, `Esc` closes. Navigation
-  through the session is the rail's: click a dash to reveal that request.
+- In the wheel: `↑`/`↓` navigate, `PgUp`/`PgDn`, `Home`/`End`, `Enter` jumps,
+  `Ctrl+Enter` quotes, `Esc` closes.
 
 ## Architecture
 
