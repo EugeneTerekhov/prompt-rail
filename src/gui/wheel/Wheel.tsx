@@ -109,23 +109,6 @@ export function Wheel(props: { onClose: () => void }) {
     }
   })
 
-  const moveTo = (index: number) => {
-    const list = filtered()
-    if (list.length === 0) return
-    setFollow(false)
-    setSelectedID(list[Math.max(0, Math.min(list.length - 1, index))]?.messageID)
-  }
-
-  const move = (delta: number) => {
-    const list = filtered()
-    if (list.length === 0) return
-    const index = Math.max(
-      0,
-      list.findIndex((request) => request.messageID === selectedID()),
-    )
-    moveTo(index + delta)
-  }
-
   const revealSelected = () => {
     const entry = selected()
     if (!entry) return
@@ -161,33 +144,11 @@ export function Wheel(props: { onClose: () => void }) {
     props.onClose()
   }
 
+  // The rail navigates the timeline; the wheel only acts on its selection, so
+  // the arrow keys stay with the search field's caret.
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.defaultPrevented) return
     switch (event.key) {
-      case "ArrowUp":
-        move(-1)
-        event.preventDefault()
-        break
-      case "ArrowDown":
-        move(1)
-        event.preventDefault()
-        break
-      case "PageUp":
-        move(-limit())
-        event.preventDefault()
-        break
-      case "PageDown":
-        move(limit())
-        event.preventDefault()
-        break
-      case "Home":
-        moveTo(0)
-        event.preventDefault()
-        break
-      case "End":
-        moveTo(filtered().length - 1)
-        event.preventDefault()
-        break
       case "Enter":
         event.preventDefault()
         if (event.ctrlKey || event.metaKey) quoteSelected()

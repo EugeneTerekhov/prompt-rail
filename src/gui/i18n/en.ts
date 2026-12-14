@@ -9,7 +9,7 @@ export const en = {
   "wheel.empty": "No requests in this session yet",
   "wheel.noResults": "Nothing matches this filter",
   "wheel.noText": "(no text)",
-  "wheel.hint": "↑↓ navigate · Enter jump · Ctrl+Enter quote · Esc close",
+  "wheel.hint": "Enter jump · Ctrl+Enter quote · Esc close",
   "wheel.current": "Current",
   "wheel.previewEmpty": "Hover a request to preview it",
   "wheel.jump": "Jump",
