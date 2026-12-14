@@ -270,6 +270,9 @@
   align-items: flex-end;
   gap: 2px;
   width: 22px;
+  /* A flex child's automatic minimum size is its content; without this the
+     max-height set by the rail is ignored and every dash shows. */
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;

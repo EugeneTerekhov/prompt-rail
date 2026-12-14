@@ -93,7 +93,7 @@ the app's 100px "prompt in view" line is current once the reader scrolls up.
 Anchors are resolved through the full message list, so a row that is an
 assistant step still maps to the request that owns it.
 
-The rail shows at most 20 dashes (fewer in a short window). It renders the
+The rail shows at most 15 dashes (fewer in a short window). It renders the
 requests that are loaded in a scrollable strip: the mouse wheel, trackpad,
 touch and keyboard focus scroll it, and the strip follows the current request
 when it leaves the visible range, so the rail does not grow with the session.

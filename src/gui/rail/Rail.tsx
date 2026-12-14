@@ -7,7 +7,7 @@ import { nearestRequestIndex, sameRequests, toRequestEntries } from "../requests
 import { Wheel } from "../wheel/Wheel"
 
 /** The most dashes the rail shows at once; the rest scroll into view. */
-const MAX_TICKS = 20
+const MAX_TICKS = 15
 /** A dash's hit area (10px) plus the gap between dashes; keep in sync with the CSS. */
 const TICK_STEP = 12
 const TICK_HEIGHT = 10
