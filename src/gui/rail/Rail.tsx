@@ -12,18 +12,20 @@ const MAX_TICKS = 15
 const TICK_STEP = 12
 const TICK_HEIGHT = 10
 /** Mouse wheel pixels that shift the window by one dash. */
-const WHEEL_PIXELS_PER_TICK = 40
+const WHEEL_PIXELS_PER_TICK = 50
 /** A single wheel event shifts at most this many dashes, so one flick cannot skip a session. */
 const WHEEL_MAX_STEP = 3
+/** A preview waits this long after a wheel event, so scrolling never flicks a preview on. */
+const HOVER_AFTER_WHEEL = 320
 
 /**
  * A slim vertical rail of request dashes on the right edge of the session.
  * The dash of the request at the viewport is highlighted, hovering a dash
  * previews it, and clicking one reveals it in the timeline.
  *
- * The rail renders exactly `MAX_TICKS` dashes: a window over the loaded
- * requests. The mouse wheel shifts that window, and it follows the current
- * request when that leaves it, so the rail does not grow with the session.
+ * The rail shows a window of `MAX_TICKS` dashes. The listed dashes sit on a
+ * track that slides under the window, so a wheel scroll and a change of the
+ * current request both read as motion instead of a list swap.
  */
 export function RequestRail() {
   const ctx = usePlugin<typeof definition>()
@@ -40,6 +42,34 @@ export function RequestRail() {
   const [currentID, setCurrentID] = createSignal<string | undefined>(navigator.current())
   const [hoveredID, setHoveredID] = createSignal<string | undefined>()
   const [rawStart, setRawStart] = createSignal(0)
+
+  let hoverTimer: number | undefined
+  let wheelAt = 0
+
+  const cancelHover = () => {
+    if (hoverTimer === undefined) return
+    window.clearTimeout(hoverTimer)
+    hoverTimer = undefined
+  }
+
+  /**
+   * A preview after the configured delay, and never sooner than a moment after
+   * a wheel event: the dashes move under the pointer while scrolling, and an
+   * instant preview there reads as an accidental selection.
+   */
+  const hover = (messageID: string) => {
+    cancelHover()
+    const base = Math.max(0, ctx.stores.prefs.value.previewDelay)
+    const quiet = Math.max(0, HOVER_AFTER_WHEEL - (Date.now() - wheelAt))
+    hoverTimer = window.setTimeout(() => setHoveredID(messageID), Math.max(base, quiet))
+  }
+
+  const clearHover = () => {
+    cancelHover()
+    setHoveredID(undefined)
+  }
+
+  onCleanup(cancelHover)
 
   onMount(() => {
     const stop = navigator.subscribe(setCurrentID)
@@ -65,10 +95,6 @@ export function RequestRail() {
   const windowSize = createMemo(() => Math.min(MAX_TICKS, requests().length))
   const maxStart = createMemo(() => Math.max(0, requests().length - windowSize()))
   const windowStart = createMemo(() => Math.max(0, Math.min(maxStart(), rawStart())))
-  const visible = createMemo(() => {
-    const start = windowStart()
-    return requests().slice(start, start + windowSize())
-  })
   const moreAbove = createMemo(() => windowStart() > 0)
   const moreBelow = createMemo(() => windowStart() + windowSize() < requests().length)
 
@@ -97,6 +123,8 @@ export function RequestRail() {
   const onWheel = (event: WheelEvent) => {
     if (maxStart() === 0) return
     event.preventDefault()
+    wheelAt = Date.now()
+    clearHover()
     shift(wheelStep(event.deltaY))
   }
 
@@ -135,7 +163,7 @@ export function RequestRail() {
 
   return (
     <Show when={!hidden() && requests().length > 0}>
-      <div class="rw-rail" onMouseLeave={() => setHoveredID(undefined)}>
+      <div class="rw-rail" onMouseLeave={clearHover}>
         <span class="rw-rail-count">
           {currentIndex() + 1}/{requests().length}
         </span>
@@ -151,30 +179,29 @@ export function RequestRail() {
             if (element) attachWheel(element)
           }}
         >
-          <For each={visible()}>
-            {(entry, index) => {
-              const at = () => windowStart() + index()
-              return (
+          <div class="rw-rail-ticks-track" style={{ transform: `translateY(${-windowStart() * TICK_STEP}px)` }}>
+            <For each={requests()}>
+              {(entry, index) => (
                 <button
                   type="button"
                   class="rw-tick"
                   classList={{
-                    "rw-tick--current": at() === currentIndex(),
+                    "rw-tick--current": index() === currentIndex(),
                     "rw-tick--hovered": entry.messageID === hoveredID(),
                   }}
-                  aria-current={at() === currentIndex() ? "location" : undefined}
+                  aria-current={index() === currentIndex() ? "location" : undefined}
                   aria-label={ctx.t("rail.tick", {
                     index: entry.index,
                     total: requests().length,
                     title: entry.title,
                   })}
-                  onMouseEnter={() => setHoveredID(entry.messageID)}
-                  onFocus={() => setHoveredID(entry.messageID)}
+                  onMouseEnter={() => hover(entry.messageID)}
+                  onFocus={() => hover(entry.messageID)}
                   onClick={() => jump(entry.messageID)}
                 />
-              )
-            }}
-          </For>
+              )}
+            </For>
+          </div>
         </div>
 
         <ui.Tooltip value={ctx.t("rail.open")}>

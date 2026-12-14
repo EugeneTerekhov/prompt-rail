@@ -56,7 +56,7 @@ every window and in the main process.
 - Command palette: **Prompt rail**.
 - Slash command: `/rail`.
 - The rail's window of 15 dashes scrolls with the mouse wheel; it also follows
-  the request in view.
+  the request in view, and both move with a short slide.
 - In the wheel's modal window (the keys act there, not in the rail on the
   session): `↑`/`↓` navigate, `PgUp`/`PgDn`, `Home`/`End`, `Enter` jumps,
   `Ctrl+Enter` quotes, `Esc` closes.
@@ -93,10 +93,13 @@ the app's 100px "prompt in view" line is current once the reader scrolls up.
 Anchors are resolved through the full message list, so a row that is an
 assistant step still maps to the request that owns it.
 
-The rail renders exactly 15 of the loaded requests (fewer in a short session).
-The mouse wheel shifts that window, and it follows the current request when
-that leaves it, so the rail does not grow with the session. Older requests
-appear as the timeline pages history in; nothing is fetched ahead of it.
+The rail shows exactly 15 dashes (fewer in a short session). The dashes sit on
+a track that slides under the window, so a wheel scroll and a change of the
+current request animate instead of swapping the list. The window follows the
+current request when it leaves it, so the rail does not grow with the session.
+A preview waits for the configured delay, and is suppressed for a moment after
+a wheel event so scrolling cannot flick one on. Older requests appear as the
+timeline pages history in; nothing is fetched ahead of it.
 
 Desktop runs its router in memory: `window.location` stays at `index.html`, so
 a `#message-<id>` URL cannot reach the app (and writing one breaks route
