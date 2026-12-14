@@ -82,11 +82,13 @@ GitHub Actions:
 - `.github/workflows/ci.yml` runs the type check and the artifact build on
   every push to `main` and every pull request, and keeps the archive as a
   workflow artifact for 14 days;
-- `.github/workflows/release.yml` runs on a `v*` tag, checks that the tag
-  matches the `version` in `package.json`, builds the artifact and publishes a
-  GitHub Release with the zip and its checksum. Tags with a hyphen
-  (`v0.2.0-beta.1`) become prereleases. The workflow can also be started
-  manually for an existing tag.
+- `.github/workflows/release.yml` runs on a `v*` or `[0-9]*` tag, checks that
+  the tag (with or without the `v` prefix) matches the `version` in
+  `package.json`, builds the artifact and publishes a GitHub Release with the
+  zip and its checksum. Tags with a hyphen (`v0.2.0-beta.1`,
+  `0.2.0-beta.1`) become prereleases. The workflow can also be started
+  manually for an existing tag: choose the `main` branch as the workflow
+  source and pass the tag name.
 
 To release, bump `version`, commit, then tag and push:
 
@@ -94,6 +96,9 @@ To release, bump `version`, commit, then tag and push:
 git tag v0.1.0
 git push origin v0.1.0
 ```
+
+The `v` prefix is a convention, not a requirement: `git tag 0.1.0` works too.
+The tag must already exist on `origin` before a manual release run.
 
 ## Architecture
 

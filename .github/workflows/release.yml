@@ -2,11 +2,11 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "[0-9]*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag to publish, for example v0.1.0
+        description: Tag to publish, for example v0.1.0 or 0.1.0
         required: true
         type: string
 
@@ -23,13 +23,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Check the tag exists
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > /dev/null; then
+            echo "::error::Tag $TAG does not exist in $GITHUB_REPOSITORY; push the tag before publishing"
+            exit 1
+          fi
+
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -45,8 +56,8 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           version="$(node -p "require('./package.json').version")"
-          if [[ "$TAG" != "v$version" ]]; then
-            echo "::error::Tag $TAG does not match package.json version v$version"
+          if [[ "${TAG#v}" != "$version" ]]; then
+            echo "::error::Tag $TAG does not match package.json version $version"
             exit 1
           fi
 
@@ -59,8 +70,8 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           files=(artifacts/*.zip artifacts/*.sha256)
-          args=(--verify-tag --title "$TAG" --generate-notes)
-          if [[ "$TAG" == *-* ]]; then
+          args=(--verify-tag --title "Prompt rail $TAG" --generate-notes)
+          if [[ "${TAG#v}" == *-* ]]; then
             args+=(--prerelease)
           fi
           if gh release view "$TAG" > /dev/null 2>&1; then
