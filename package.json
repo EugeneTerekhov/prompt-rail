@@ -1,8 +1,16 @@
 {
   "name": "opencode-prompt-rail",
   "version": "0.1.0",
+  "description": "OpenCode Desktop GUI plugin: a rail of the session's requests and a wheel to jump to or quote one.",
   "private": true,
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EugeneTerekhov/prompt-rail.git"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "exports": {
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
@@ -13,7 +21,8 @@
   "scripts": {
     "build": "vite build",
     "watch": "vite build --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "artifact": "npm run build && node scripts/artifact.mjs"
   },
   "dependencies": {
     "@opencode/plugin": "^2.5.1"

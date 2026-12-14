@@ -30,14 +30,13 @@ First slice implemented:
 
 ## Install
 
-Build the bundle first:
+Download `opencode-prompt-rail-<version>.zip` from the
+[releases](https://github.com/EugeneTerekhov/prompt-rail/releases) page and
+extract it anywhere. The archive contains one folder,
+`opencode-prompt-rail/`, with `package.json` and the built
+`dist/gui-experimental.cjs`.
 
-```sh
-npm install --legacy-peer-deps
-npm run build
-```
-
-Then add the plugin directory to the **global** OpenCode config
+Then add that folder to the **global** OpenCode config
 (`~/.config/opencode/opencode.json` or `.jsonc`) so OpenCode Desktop loads its
 GUI part:
 
@@ -47,6 +46,9 @@ GUI part:
   "plugins": ["/path/to/opencode-prompt-rail"],
 }
 ```
+
+To build from source instead, run `npm install --legacy-peer-deps` and
+`npm run build`, then point the config at the repository root.
 
 For development, keep `npm run watch` running: every rebuild reloads the GUI in
 every window and in the main process.
@@ -60,6 +62,38 @@ every window and in the main process.
 - In the wheel's modal window (the keys act there, not in the rail on the
   session): `↑`/`↓` navigate, `PgUp`/`PgDn`, `Home`/`End`, `Enter` jumps,
   `Ctrl+Enter` quotes, `Esc` closes.
+
+## Build and release
+
+```sh
+npm run artifact
+```
+
+builds the GUI bundle and writes `artifacts/opencode-prompt-rail-<version>.zip`
+plus its `.sha256` checksum. The archive contains `package.json`,
+`dist/gui-experimental.cjs` and `README.md` under a single
+`opencode-prompt-rail/` folder, which is exactly the directory the config
+points at. `scripts/artifact.mjs` is a dependency-free ZIP writer with sorted
+entries and fixed timestamps, so the same sources and Node version produce the
+same archive and checksum.
+
+GitHub Actions:
+
+- `.github/workflows/ci.yml` runs the type check and the artifact build on
+  every push to `main` and every pull request, and keeps the archive as a
+  workflow artifact for 14 days;
+- `.github/workflows/release.yml` runs on a `v*` tag, checks that the tag
+  matches the `version` in `package.json`, builds the artifact and publishes a
+  GitHub Release with the zip and its checksum. Tags with a hyphen
+  (`v0.2.0-beta.1`) become prereleases. The workflow can also be started
+  manually for an existing tag.
+
+To release, bump `version`, commit, then tag and push:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
 
 ## Architecture
 
