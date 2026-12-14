@@ -13,8 +13,8 @@ preview, and a request can be jumped to or quoted into the prompt.
 First slice implemented:
 
 - plugin declarations with a persisted `prefs` store (`limit`, `followViewport`, `previewDelay`);
-- `Prompt rail` command (default keybind `mod+alt+r`, slash command `/rail`)
-  that opens the wheel as a dialog;
+- `Prompt rail` command (slash command `/rail`) that opens the wheel as a
+  dialog;
 - a request rail of thin dashes on the right edge of the session, following
   the timeline: the current request is highlighted, hovering a dash previews
   it, clicking one reveals it;
@@ -57,7 +57,6 @@ every window and in the main process.
 ## Usage
 
 - Command palette: **Prompt rail**.
-- Keybind: `mod+alt+r` (changeable in Settings > Shortcuts).
 - Slash command: `/rail`.
 - In the wheel: `↑`/`↓` navigate, `PgUp`/`PgDn`, `Home`/`End`, `Enter` jumps,
   `Ctrl+Enter` quotes, `Esc` closes.

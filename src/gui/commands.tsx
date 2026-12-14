@@ -14,7 +14,6 @@ export function registerCommands(ctx: SetupContext<typeof definition>): void {
     description: ctx.t("command.toggle.description"),
     group: ctx.t("group"),
     section: "navigation",
-    bind: "mod+alt+r",
     slash: { name: "rail" },
     enabled: !!ctx.sessions.current(),
     run: () => {
