@@ -256,12 +256,12 @@
 }
 
 /*
- * The strip holds every loaded request and scrolls (mouse wheel, trackpad,
- * touch, keyboard focus) inside a capped height; the current dash is kept in
- * view by the rail.
+ * The strip holds a window of the loaded requests: exactly as many dashes as
+ * fit the rail's cap. The window itself shifts (wheel or the current request),
+ * so the list never grows with the session.
  *
  * The 2px gap is a documented optical exception to the 8px rhythm: a dash is a
- * 2px line, and the 12px step keeps twenty of them inside a short rail. The
+ * 2px line, and the 12px step keeps fifteen of them inside a short rail. The
  * 10px hit height is the smallest comfortable pointer target for that rhythm.
  */
 .rw-rail-ticks {
@@ -270,17 +270,7 @@
   align-items: flex-end;
   gap: 2px;
   width: 22px;
-  /* A flex child's automatic minimum size is its content; without this the
-     max-height set by the rail is ignored and every dash shows. */
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  scroll-behavior: smooth;
-}
-
-.rw-rail-ticks::-webkit-scrollbar {
-  display: none;
+  overflow: hidden;
 }
 
 /* Fade the edge a dash leaves through, so a cut-off list reads as scrollable. */
@@ -299,10 +289,6 @@
 @media (prefers-reduced-motion: reduce) {
   .rw-rail {
     transition: none;
-  }
-
-  .rw-rail-ticks {
-    scroll-behavior: auto;
   }
 
   .rw-tick::before {
