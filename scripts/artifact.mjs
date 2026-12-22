@@ -1,13 +1,13 @@
-// Packs the built GUI bundle into the directory layout OpenCode Desktop loads
-// as a local plugin, then zips that directory into `artifacts/` and writes a
-// SHA-256 checksum next to it.
+// Packs the Psychoscript plugin folder (`plugin.toml`, entry and library
+// modules, locales and metadata) into a ZIP archive in `artifacts/` and writes
+// a SHA-256 checksum next to it.
 //
 // The archive is deterministic: entries are sorted by name and use a fixed
 // 1980-01-01 timestamp, so the same sources and Node version produce the same
-// bytes and the checksum only changes when the bundle or its metadata does.
+// bytes and the checksum only changes when the plugin's files change.
 
 import { createHash } from "node:crypto"
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises"
+import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { crc32, deflateRawSync } from "node:zlib"
@@ -29,10 +29,23 @@ async function exists(file) {
   }
 }
 
+/** Lists files under `dir`, relative to the repository root, in sorted order. */
+async function listFiles(dir, filter) {
+  const out = []
+  const full = path.join(root, dir)
+  const entries = await readdir(full, { withFileTypes: true })
+  for (const entry of entries) {
+    const rel = `${dir}/${entry.name}`
+    if (entry.isDirectory()) out.push(...(await listFiles(rel, filter)))
+    else if (entry.isFile() && filter(rel)) out.push(rel)
+  }
+  return out
+}
+
 const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"))
 
-if (!(await exists("dist/gui-experimental.cjs"))) {
-  fail("dist/gui-experimental.cjs is missing; run `npm run build` first")
+for (const required of ["plugin.toml", "init.js"]) {
+  if (!(await exists(required))) fail(`${required} is missing`)
 }
 
 const folder = pkg.name.startsWith("@") ? pkg.name.slice(1).replace("/", "-") : pkg.name
@@ -41,11 +54,15 @@ const manifest = {
   version: pkg.version,
   description: pkg.description,
   private: true,
-  type: "module",
-  exports: { "./gui-experimental": "./dist/gui-experimental.cjs" },
-  files: ["dist"],
+  exports: { "./gui-experimental": "./plugin.toml" },
+  files: pkg.files,
   repository: pkg.repository,
 }
+
+const sources = [
+  ...(await listFiles("lib", (file) => file.endsWith(".js"))),
+  ...(await listFiles("locales", (file) => file.endsWith(".json"))),
+]
 
 const entries = [
   {
@@ -53,10 +70,18 @@ const entries = [
     data: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`),
   },
   {
-    name: `${folder}/dist/gui-experimental.cjs`,
-    data: await readFile(path.join(root, "dist/gui-experimental.cjs")),
+    name: `${folder}/plugin.toml`,
+    data: await readFile(path.join(root, "plugin.toml")),
+  },
+  {
+    name: `${folder}/init.js`,
+    data: await readFile(path.join(root, "init.js")),
   },
 ]
+
+for (const file of sources) {
+  entries.push({ name: `${folder}/${relative(path.join(root, file))}`, data: await readFile(path.join(root, file)) })
+}
 
 if (await exists("README.md")) {
   entries.push({ name: `${folder}/README.md`, data: await readFile(path.join(root, "README.md")) })

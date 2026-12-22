@@ -1,4 +1,4 @@
-export const ru = {
+{
   "group": "Рейл запросов",
   "command.toggle": "Рейл запросов",
   "command.toggle.description": "Переход между вашими запросами в этой сессии",
@@ -15,10 +15,11 @@ export const ru = {
   "wheel.jump": "Перейти",
   "wheel.quote": "Цитата",
   "wheel.quoteUnavailable": "Композер сейчас не принимает цитаты",
-  "wheel.unavailable": "В этой сборке таймлайн недоступен плагину",
+  "wheel.unavailable": "Не удалось перейти к этому запросу в таймлайне",
   "wheel.sourceLabel": "Рейл запросов",
   "wheel.sourceSubject": "рейл запросов",
   "rail.open": "Открыть навигатор запросов",
-  "rail.tick": "Запрос {index} из {total}: {title}",
+  "rail.tick": "Запрос {{index}} из {{total}}: {{title}}",
   "debug.title": "Диагностика рейла запросов",
-} as const
+  "common.close": "Закрыть"
+}

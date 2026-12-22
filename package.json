@@ -1,9 +1,8 @@
 {
   "name": "opencode-prompt-rail",
   "version": "0.1.0",
-  "description": "OpenCode Desktop GUI plugin: a rail of the session's requests and a wheel to jump to or quote one.",
+  "description": "OpenCode Desktop GUI plugin (Psychoscript): a rail of the session's requests and a wheel to jump to or quote one.",
   "private": true,
-  "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/EugeneTerekhov/prompt-rail.git"
@@ -12,25 +11,22 @@
     "node": ">=22.12.0"
   },
   "exports": {
-    "./gui-experimental": "./dist/gui-experimental.cjs"
+    "./gui-experimental": "./plugin.toml"
   },
   "files": [
-    "dist",
-    "src"
+    "plugin.toml",
+    "init.js",
+    "lib",
+    "locales"
   ],
   "scripts": {
-    "build": "vite build",
-    "watch": "vite build --watch",
-    "typecheck": "tsc --noEmit",
-    "artifact": "npm run build && node scripts/artifact.mjs"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "artifact": "node scripts/artifact.mjs"
   },
   "dependencies": {
-    "@opencode/plugin": "^2.5.1"
+    "@opencode/plugin": "^2.6.6"
   },
   "devDependencies": {
-    "solid-js": "^1.9.0",
-    "typescript": "^5.9.0",
-    "vite": "^7.0.0",
-    "vite-plugin-solid": "^2.11.0"
+    "typescript": "^5.9.0"
   }
 }

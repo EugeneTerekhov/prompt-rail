@@ -1,4 +1,4 @@
-export const en = {
+{
   "group": "Prompt rail",
   "command.toggle": "Prompt rail",
   "command.toggle.description": "Jump between your requests in this session",
@@ -15,10 +15,11 @@ export const en = {
   "wheel.jump": "Jump",
   "wheel.quote": "Quote",
   "wheel.quoteUnavailable": "The prompt cannot take a quote right now",
-  "wheel.unavailable": "The timeline cannot be reached from a plugin in this build",
+  "wheel.unavailable": "Could not jump to that request in the timeline",
   "wheel.sourceLabel": "Prompt rail",
   "wheel.sourceSubject": "the prompt rail",
   "rail.open": "Open prompt navigator",
-  "rail.tick": "Request {index} of {total}: {title}",
+  "rail.tick": "Request {{index}} of {{total}}: {{title}}",
   "debug.title": "Prompt rail diagnostics",
-} as const
+  "common.close": "Close"
+}
