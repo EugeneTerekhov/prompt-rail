@@ -90,11 +90,11 @@ same archive and checksum.
 To release, bump `version`, commit, then tag and push:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
-The `v` prefix is a convention, not a requirement: `git tag 0.1.0` works too.
+The `v` prefix is a convention, not a requirement: `git tag 0.2.0` works too.
 The tag must already exist on `origin` before publishing.
 
 ## Architecture

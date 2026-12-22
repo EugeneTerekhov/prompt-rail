@@ -1,6 +1,6 @@
 {
   "name": "opencode-prompt-rail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "OpenCode Desktop GUI plugin (Psychoscript): a rail of the session's requests and a wheel to jump to or quote one.",
   "private": true,
   "repository": {

@@ -1,7 +1,7 @@
 #:schema ./node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
 id = "prompt-rail"
 name = "Prompt Rail"
-version = "0.1.0"
+version = "0.2.0"
 contract = "1.22"
 description = "A rail of the session's user requests on the right edge and a wheel to jump to or quote one."
 entry = "init.js"
